@@ -21,7 +21,7 @@ run:
 # Run with hot reload (requires air: go install github.com/cosmtrek/air@latest)
 dev:
 	@echo "Starting development server..."
-	@air
+	go run ./cmd/main.go 
 
 # Run tests
 test:
