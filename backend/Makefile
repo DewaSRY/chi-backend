@@ -7,7 +7,7 @@ MAIN_PATH=./cmd/server/main.go
 BUILD_DIR=./build
 DOCKER_IMAGE=myapp:latest
 
-# Build the application
+##  Build the application
 build:
 	@echo "Building $(APP_NAME)..."
 	@mkdir -p $(BUILD_DIR)
@@ -88,8 +88,19 @@ install-tools:
 	@go install github.com/golang-migrate/migrate/v4/cmd/migrate@latest
 	@go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
 
+gen-doc:
+	@echo "generate doc"
+	@swag init -g ./cmd/main.go
+
 # Help
+run-with-docs:
+	@make gen-doc
+	@make dev
+
 help:
+	@grep -E '^##' $(MAKEFILE_LIST) | sed -e 's/## //'
+
+help-old:
 	@echo "Available commands:"
 	@echo "  build          - Build the application"
 	@echo "  run            - Run the application"
@@ -107,4 +118,5 @@ help:
 	@echo "  docker-run     - Run with Docker Compose"
 	@echo "  docker-down    - Stop Docker containers"
 	@echo "  install-tools  - Install development tools"
+	@echo "  gen-doc		- Generate documentation"
 	@echo "  help           - Show this help"

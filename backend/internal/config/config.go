@@ -1,11 +1,12 @@
 package config
 
 import (
-	"os"
+	"github.com/DewaSRY/chi-backend/internal/utils"
 )
 
 type Config struct {
 	Port        string
+	Host        string
 	DatabaseURL string
 	JWTSecret   string
 	Environment string
@@ -13,16 +14,10 @@ type Config struct {
 
 func Load() *Config {
 	return &Config{
-		Port:        getEnv("PORT", "8080"),
-		DatabaseURL: getEnv("DATABASE_URL", "postgres://postgres:password@localhost:5432/db?sslmode=disable"),
-		JWTSecret:   getEnv("JWT_SECRET", "your-secret-key"),
-		Environment: getEnv("ENVIRONMENT", "development"),
+		Port:        utils.GetEnv("PORT", "8080"),
+		Host:        utils.GetEnv("PORT", "localhost"),
+		DatabaseURL: utils.GetEnv("DATABASE_URL", "postgres://postgres:password@localhost:5432/db?sslmode=disable"),
+		JWTSecret:   utils.GetEnv("JWT_SECRET", "your-secret-key"),
+		Environment: utils.GetEnv("ENVIRONMENT", "development"),
 	}
-}
-
-func getEnv(key, defaultValue string) string {
-	if value := os.Getenv(key); value != "" {
-		return value
-	}
-	return defaultValue
 }
