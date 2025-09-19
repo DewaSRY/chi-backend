@@ -17,7 +17,7 @@ func NewUserRepository(db *sql.DB) domain.UserRepository {
 
 func (r *userRepository) Create(user *domain.User) error {
 	query := `
-	INSERT INTO users (email, name, password, create_at, updated_at)
+	INSERT INTO users (email, name, password, created_at, updated_at)
 	VALUES ($1, $2, $3, $4, $5) 
 	RETURNING id`
 
@@ -40,15 +40,15 @@ func (r *userRepository) Create(user *domain.User) error {
 func (r *userRepository) GetById(id int) (*domain.User, error) {
 	user := &domain.User{}
 	query := `
-	SELECT id, email, name, password, created_at, updated_at
-	FROM users WHERE id := $1`
+	SELECT id, email, name, created_at, updated_at
+	FROM users WHERE id = $1`
 
 	err := r.db.QueryRow(
 		query, id,
 	).Scan(
 		&user.Id,
 		&user.Email,
-		&user.Password,
+		&user.Name,
 		&user.CreateAt,
 		&user.UpdateAt,
 	)
@@ -58,14 +58,15 @@ func (r *userRepository) GetById(id int) (*domain.User, error) {
 	}
 
 	return user, nil
-
 }
 
 func (r *userRepository) GetByEmail(email string) (*domain.User, error) {
 	user := &domain.User{}
 	query := `
 	SELECT id, email, name, password, created_at, updated_at
-	FROM users WHERE email = $1`
+	FROM users 
+		WHERE email = $1 AND deleted_at IS NOT NULL
+	`
 
 	err := r.db.QueryRow(query, email).Scan(
 		&user.Id,
@@ -86,7 +87,7 @@ func (r *userRepository) GetByEmail(email string) (*domain.User, error) {
 func (r *userRepository) Update(user *domain.User) error {
 	query := `
 	UPDATE users 
-	SET name $= $1, updated_at = $2
+	SET name = $1, updated_at = $2
 	WHERE id = $3`
 	user.UpdateAt = time.Now()
 	_, err := r.db.Exec(
@@ -99,7 +100,13 @@ func (r *userRepository) Update(user *domain.User) error {
 }
 
 func (r *userRepository) Delete(id int) error {
-	query := `DELETE FROM users WHERE id = $1`
-	_, err := r.db.Exec(query, id)
+	// query := `DELETE FROM users WHERE id = $1`
+	query := `
+	UPDATE users 
+	SET deleted_at = $1
+	WHERE id = $2`
+	deletedAt := time.Now()
+
+	_, err := r.db.Exec(query, deletedAt, id)
 	return err
 }
