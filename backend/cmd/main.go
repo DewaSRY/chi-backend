@@ -48,6 +48,7 @@ func main() {
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.RequestID)
+
 	r.Use(middleware.AllowContentType("application/json"))
 
 	// API routes
